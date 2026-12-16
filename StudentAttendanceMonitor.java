@@ -1,129 +1,185 @@
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Scanner;
 
 public class StudentAttendanceMonitor {
 
-    static class Student {
-        String id;
-        String name;
-        boolean present;
-
-        Student(String id, String name) {
-            this.id = id;
-            this.name = name;
-            this.present = false;
-        }
-    }
-
-    static ArrayList<Student> students = new ArrayList<>();
-    static Scanner input = new Scanner(System.in);
-
-    static String readText(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-            String value = input.nextLine().trim();
-            if (!value.isEmpty()) return value;
-            System.out.println("This cannot be blank.");
-        }
-    }
-
-    static int readCount(String prompt) {
-        while (true) {
-            try {
-                int n = Integer.parseInt(readText(prompt));
-                if (n > 0) return n;
-                System.out.println("Enter a whole number greater than 0.");
-            } catch (NumberFormatException e) {
-                System.out.println("Enter a whole number greater than 0.");
-            }
-        }
-    }
-
-    static String readChoice(String prompt, String a, String b) {
-        while (true) {
-            String value = readText(prompt).toUpperCase();
-            if (value.equals(a) || value.equals(b)) return value;
-            System.out.println("Please enter " + a + " or " + b + ".");
-        }
-    }
-
-    static Student findStudent(String id) {
-        for (Student s : students) {
-            if (s.id.equalsIgnoreCase(id)) return s;
-        }
-        return null;
-    }
-
     public static void main(String[] args) {
 
-        System.out.println("   STUDENT ATTENDANCE MONITOR");
+        Scanner input = new Scanner(System.in);
 
-        String date = readText("Enter session date: ");
-        int n = readCount("Enter number of students: ");
+       
+        String[] studentID = new String[100];
+        String[] studentName = new String[100];
+        boolean[] attendance = new boolean[100];
 
-        for (int i = 0; i < n; i++) {
+        int totalStudents = 0;
+        int choice;
+
+        String sessionDate;
+
+        System.out.println("STUDENT ATTENDANCE MONITOR");
+    
+
+        
+        System.out.print("Enter Session Date (MM/DD/YYYY): ");
+        sessionDate = input.nextLine();
+
+        System.out.print("Enter Number of Students: ");
+        totalStudents = input.nextInt();
+        input.nextLine();
+
+        for (int i = 0; i < totalStudents; i++) {
+
             System.out.println("\nStudent " + (i + 1));
 
-            String id = readText("Enter Student ID: ");
-            while (findStudent(id) != null) {
-                System.out.println("That ID already exists.");
-                id = readText("Enter Student ID: ");
-            }
+            System.out.print("Enter Student ID: ");
+            studentID[i] = input.nextLine();
 
-            String name = readText("Enter Student Name: ");
-
-            students.add(new Student(id, name));
+            System.out.print("Enter Student Name: ");
+            studentName[i] = input.nextLine();
         }
 
-        System.out.println("\n--- MARK ATTENDANCE ---");
+        System.out.println("MARK ATTENDANCE ");
 
-        for (Student s : students) {
-            System.out.println("\n" + s.name);
-            s.present = readChoice("Present or Absent (P/A): ", "P", "A").equals("P");
-        }
+        for (int i = 0; i < totalStudents; i++) {
 
-        String choice = readChoice("\nDo you want to correct attendance? (Y/N): ", "Y", "N");
+            System.out.println("\nStudent ID: " + studentID[i]);
+            System.out.println("Student Name: " + studentName[i]);
 
-        while (choice.equals("Y")) {
-            Student s = findStudent(readText("Enter Student ID to correct: "));
+            System.out.print("Present or Absent (P/A): ");
+            String status = input.nextLine();
 
-            if (s == null) {
-                System.out.println("Student ID not found!");
+            if (status.equalsIgnoreCase("P")) {
+                attendance[i] = true;
             } else {
-                s.present = readChoice("Enter new status (P/A): ", "P", "A").equals("P");
-                System.out.println("Attendance updated!");
-            }
-
-            choice = readChoice("\nCorrect another? (Y/N): ", "Y", "N");
-        }
-
-        System.out.println("       ATTENDANCE SHEET");
-        System.out.println("Session Date: " + date);
-
-        int present = 0;
-        int absent = 0;
-
-        for (Student s : students) {
-            String status = s.present ? "Present" : "Absent";
-
-            System.out.println(s.id + " | " + s.name + " | " + status);
-
-            if (s.present) {
-                present++;
-            } else {
-                absent++;
+                attendance[i] = false;
             }
         }
 
-        double percentage = students.size() > 0
-            ? (present * 100.0) / students.size()
-            : 0;
+       
+        do {
+            System.out.println("MAIN MENU");
+            System.out.println("1. View Attendance");
+            System.out.println("2. Correct Attendance");
+            System.out.println("3. Session Summary");
+            System.out.println("4. Exit");
+            System.out.print("Enter Choice: ");
 
-        System.out.println("       SESSION SUMMARY");
-        System.out.println("Total Students: " + students.size());
-        System.out.println("Present: " + present);
-        System.out.println("Absent: " + absent);
-        System.out.printf("Attendance Percentage: %.2f%%\n", percentage);
-        System.out.println("       END OF PROGRAM");
+            choice = input.nextInt();
+            input.nextLine();
+
+            switch (choice) {
+
+                case 1:
+                    System.out.println("Session Date: " + sessionDate);
+
+                    System.out.printf("%-15s %-20s %-10s%n",
+                            "Student ID", "Name", "Status");
+
+                    for (int i = 0; i < totalStudents; i++) {
+
+                        String status = attendance[i]
+                                ? "Present" : "Absent";
+
+                        System.out.printf("%-15s %-20s %-10s%n",
+                                studentID[i],
+                                studentName[i],
+                                status);
+                    }
+
+                    break;
+
+                case 2:
+
+                    System.out.print("\nEnter Student ID to Correct: ");
+                    String searchID = input.nextLine();
+
+                    boolean found = false;
+
+                    for (int i = 0; i < totalStudents; i++) {
+
+                        if (studentID[i].equals(searchID)) {
+
+                            System.out.println("Student: " +
+                                    studentName[i]);
+
+                            System.out.print(
+                                    "Enter New Status (P/A): ");
+
+                            String newStatus = input.nextLine();
+
+                            if (newStatus.equalsIgnoreCase("P")) {
+                                attendance[i] = true;
+                                System.out.println(
+                                        "Status changed to Present.");
+                            } else if (newStatus.equalsIgnoreCase("A")) {
+                                attendance[i] = false;
+                                System.out.println(
+                                        "Status changed to Absent.");
+                            } else {
+                                System.out.println("Invalid Status!");
+                            }
+
+                            found = true;
+                            break;
+                        }
+                    }
+
+                    if (!found) {
+                        System.out.println("Student ID Not Found!");
+                    }
+
+                    break;
+
+                case 3:
+
+                    int present = 0;
+                    int absent = 0;
+
+                    for (int i = 0; i < totalStudents; i++) {
+
+                        if (attendance[i]) {
+                            present++;
+                        } else {
+                            absent++;
+                        }
+                    }
+
+                    double percentage = 0;
+
+                    if (totalStudents > 0) {
+                        percentage =
+                                (present * 100.0) / totalStudents;
+                    }
+
+                    System.out.println("           SESSION SUMMARY");
+                   
+                    System.out.println("Session Date: " + sessionDate);
+                    System.out.println("Total Students: " + totalStudents);
+                    System.out.println("Present: " + present);
+                    System.out.println("Absent: " + absent);
+
+                    System.out.printf(
+                            "Attendance Percentage: %.2f%%%n",
+                            percentage);
+
+                    System.out.println("======================================");
+
+                    break;
+
+                case 4:
+
+                    System.out.println(" END OF PROGRAM");
+                    break;
+
+                default:
+
+                    System.out.println("Invalid Choice!");
+
+            }
+
+        } while (choice != 4);
+
+        input.close();
     }
 }
