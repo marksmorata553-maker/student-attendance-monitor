@@ -4,7 +4,7 @@ A console-based Java program for recording and reviewing student attendance for 
 
 ## Features
 
-- Enter a session date and register up to 100 students (ID and name)
+- Enter a session date and register students (ID and name)
 - Mark each student Present (P) or Absent (A), with input validation
 - View the attendance list in a table
 - Correct a student’s status by searching their ID
